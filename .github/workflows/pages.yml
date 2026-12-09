@@ -1,0 +1,64 @@
+name: Pubblica gli asset MIT di Atlante Accademico
+
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [assets-updated]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-assets-mit
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Scarica il repository di pubblicazione
+        uses: actions/checkout@v4
+        with:
+          path: deployment
+
+      - name: Scarica i riferimenti ai materiali
+        uses: actions/checkout@v4
+        with:
+          repository: cisatchmo/AtlanteAccademico
+          ref: master
+          lfs: false
+          fetch-depth: 1
+          path: source
+
+      - name: Scarica soltanto gli asset MIT
+        run: git -C source lfs pull --include="courses/MIT/**" --exclude=""
+
+      - name: Configura GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepara i PDF MIT
+        run: >-
+          python3 deployment/scripts/prepare_assets.py --root source --output _site
+          --include-prefix courses/MIT/
+
+      - name: Carica l'archivio degli asset MIT
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pubblica gli asset MIT
+        id: deployment
+        uses: actions/deploy-pages@v4
