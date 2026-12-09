@@ -32,6 +32,8 @@ jobs:
           lfs: false
           fetch-depth: 1
           path: source
+          ssh-key: ${{ secrets.SOURCE_REPOSITORY_SSH_KEY }}
+          persist-credentials: true
 
       - name: Scarica soltanto gli asset MIT
         run: git -C source lfs pull --include="courses/MIT/**" --exclude=""

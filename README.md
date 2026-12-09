@@ -8,3 +8,6 @@ MIT di Atlante Accademico**. Il deploy conserva i percorsi originali sotto
 `courses/MIT/`.
 
 URL pubblico: <https://cisatchmo.github.io/atlante-accademico-assets-mit/>
+
+Il secret Actions `SOURCE_REPOSITORY_SSH_KEY` contiene una deploy key con accesso
+in sola lettura al repository sorgente privato.
